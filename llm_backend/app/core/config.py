@@ -23,9 +23,27 @@ class Settings(BaseSettings):
     # Search settings
     SERPAPI_KEY: str
     
+    # Database settings
+    DB_HOST: str
+    DB_PORT: int
+    DB_NAME: str
+    DB_USER: str
+    DB_PASSWORD: str
+    
+    # JWT settings
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str = "HS256"
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    
+    # Log settings
+    LOG_DIR: str = "logs"
+    LOG_LEVEL: str = "INFO"
+    LOG_FILE: str = "app.log"
+    ERROR_LOG_FILE: str = "error.log"
+    
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
         case_sensitive = True
 
-settings = Settings() 
+settings = Settings()
