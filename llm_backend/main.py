@@ -5,12 +5,23 @@ from pydantic import BaseModel
 from typing import List, Dict
 from app.services.llm_factory import LLMFactory
 from app.services.search_service import SearchService
-
+from app.api.v1 import router as api_v1_router
+from app.core.logging import LoggingConfig
 from fastapi.staticfiles import StaticFiles
 
+# 初始化日志系统
+LoggingConfig.setup_logging()
 
+app = FastAPI(
+    title="AssistGen REST API",
+    description="AssistGen是一个基于深度学习的智能助手API，提供聊天、推理和搜索功能。",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
 
-app = FastAPI(title="AssistGen REST API")
+# 注册API路由
+app.include_router(api_v1_router)
 
 # CORS设置
 app.add_middleware(
