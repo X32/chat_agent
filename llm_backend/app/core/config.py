@@ -23,6 +23,18 @@ class Settings(BaseSettings):
     # Search settings
     SERPAPI_KEY: str
     
+    # Database settings
+    DB_HOST: str
+    DB_PORT: str
+    DB_NAME: str
+    DB_USER: str
+    DB_PASSWORD: str
+    
+    # JWT settings
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int
+    
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
