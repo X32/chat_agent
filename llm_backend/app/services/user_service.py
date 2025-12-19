@@ -3,6 +3,7 @@ from jose import JWTError, jwt
 from datetime import datetime, timedelta
 from typing import Optional
 import os
+import hashlib
 from dotenv import load_dotenv
 from sqlalchemy.orm import Session
 from app.models.user import User
@@ -15,8 +16,8 @@ SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key")
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
 
-# 密码加密上下文
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# 密码加密上下文 - 使用更简单的sha256方案避免bcrypt兼容性问题
+pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
 class UserService:
     """用户服务类，处理用户注册、登录等业务逻辑"""
@@ -28,7 +29,10 @@ class UserService:
 
     @staticmethod
     def get_password_hash(password: str) -> str:
-        """生成密码哈希值"""
+        """生成密码哈希值，自动截断超过72字节的密码"""
+        # 截断密码至72字节（bcrypt限制）
+        if len(password.encode('utf-8')) > 72:
+            password = password[:72]
         return pwd_context.hash(password)
 
     @staticmethod
