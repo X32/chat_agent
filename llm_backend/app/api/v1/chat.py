@@ -10,7 +10,7 @@ llm_service = DeepseekService()
 async def chat_endpoint(request: ChatRequest):
     try:
         return StreamingResponse(
-            llm_service.generate_stream(request.messages),
+            llm_service.generate_stream(request.user_id, request.messages),
             media_type="text/event-stream"
         )
     except Exception as e:

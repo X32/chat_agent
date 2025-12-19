@@ -5,12 +5,16 @@ from pydantic import BaseModel
 from typing import List, Dict
 from app.services.llm_factory import LLMFactory
 from app.services.search_service import SearchService
+from app.api.v1.auth import router as auth_router
 
 from fastapi.staticfiles import StaticFiles
 
 
 
 app = FastAPI(title="AssistGen REST API")
+
+# 包含API路由
+app.include_router(auth_router, prefix="/api/v1")
 
 # CORS设置
 app.add_middleware(
@@ -23,9 +27,11 @@ app.add_middleware(
 
 
 class ReasonRequest(BaseModel):
+    user_id: str
     messages: List[Dict[str, str]]
 
 class ChatMessage(BaseModel):
+    user_id: str
     messages: List[Dict[str, str]]
 
 
@@ -36,7 +42,7 @@ async def chat_endpoint(request: ChatMessage):
         chat_service = LLMFactory.create_chat_service()
                 
         return StreamingResponse(
-            chat_service.generate_stream(request.messages),
+            chat_service.generate_stream(request.user_id, request.messages),
             media_type="text/event-stream"
         )
     
@@ -50,7 +56,7 @@ async def reason_endpoint(request: ReasonRequest):
         reasoner = LLMFactory.create_reasoner_service()
        
         return StreamingResponse(
-            reasoner.generate_stream(request.messages),
+            reasoner.generate_stream(request.user_id, request.messages),
             media_type="text/event-stream"
         )
     

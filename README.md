@@ -77,6 +77,8 @@ uvicorn main:app --reload --port 8000
 
 # 生产模式
 uvicorn main:app --host 0.0.0.0 --port 8000
+
+uvicorn main:app --reload --host 0.0.0.0 --port 8000 --env-file .env
 ```
 
 服务启动后访问：
@@ -95,6 +97,115 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 - 代码高亮
 - 流式输出
 - 聊天记录
+
+## HTTP API接口文档
+
+### 认证相关接口
+
+#### 用户注册
+**路径**: `/api/v1/auth/register`
+**方法**: `POST`
+**参数**:
+- `email`: 用户邮箱
+- `password`: 用户密码
+**响应**:
+```json
+{
+  "message": "User registered successfully",
+  "user_id": 1,
+  "email": "user@example.com"
+}
+```
+
+#### 用户登录
+**路径**: `/api/v1/auth/token`
+**方法**: `POST`
+**参数**:
+- `username`: 用户邮箱（OAuth2密码流程使用username字段）
+- `password`: 用户密码
+**响应**:
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer"
+}
+```
+
+#### 获取当前用户信息
+**路径**: `/api/v1/auth/me`
+**方法**: `GET`
+**认证**: 需要在请求头中添加 `Authorization: Bearer <access_token>`
+**响应**:
+```json
+{
+  "user_id": 1,
+  "email": "user@example.com",
+  "is_active": true,
+  "is_superuser": false,
+  "created_at": "2024-01-01T00:00:00Z",
+  "updated_at": "2024-01-01T00:00:00Z"
+}
+```
+
+### 核心功能接口
+
+#### 聊天接口
+**路径**: `/chat`
+**方法**: `POST`
+**请求体**:
+```json
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "你好，请介绍一下你自己"
+    }
+  ]
+}
+```
+**响应**: 流式响应，使用 Server-Sent Events (SSE) 格式返回聊天内容
+
+#### 推理接口
+**路径**: `/reason`
+**方法**: `POST`
+**请求体**:
+```json
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "请分析一下这个问题..."
+    }
+  ]
+}
+```
+**响应**: 流式响应，使用 Server-Sent Events (SSE) 格式返回推理结果
+
+#### 带搜索功能的聊天接口
+**路径**: `/search`
+**方法**: `POST`
+**请求体**:
+```json
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "请搜索最新的技术资讯"
+    }
+  ]
+}
+```
+**响应**: 流式响应，使用 Server-Sent Events (SSE) 格式返回搜索增强的聊天内容
+
+#### 健康检查
+**路径**: `/health`
+**方法**: `GET`
+**响应**:
+```json
+{
+  "status": "ok"
+}
+```
 
 ## 注意事项
 

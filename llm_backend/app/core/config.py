@@ -23,6 +23,29 @@ class Settings(BaseSettings):
     # Search settings
     SERPAPI_KEY: str
     
+    # Database settings
+    DB_HOST: str
+    DB_PORT: str
+    DB_NAME: str
+    DB_USER: str
+    DB_PASSWORD: str
+    
+    # JWT settings
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int
+    
+    # Redis settings
+    REDIS_HOST: str = "localhost"
+    REDIS_PORT: int = 6379
+    REDIS_PASSWORD: str = ""
+    REDIS_DB: int = 0
+    
+    # Cache settings
+    CACHE_CLEANUP_INTERVAL: int = 3600  # 缓存清理间隔（秒）
+    CACHE_MAX_MEMORY: int = 100  # 缓存最大占用内存（MB）
+    CACHE_ENABLED: bool = True  # 是否启用缓存
+    
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
