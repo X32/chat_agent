@@ -5,12 +5,17 @@ from pydantic import BaseModel
 from typing import List, Dict
 from app.services.llm_factory import LLMFactory
 from app.services.search_service import SearchService
+from app.services.redis_cache_service import cache_service
+from app.api.v1.auth import router as auth_router
 
 from fastapi.staticfiles import StaticFiles
 
 
 
 app = FastAPI(title="AssistGen REST API")
+
+# 包含API路由
+app.include_router(auth_router, prefix="/api/v1")
 
 # CORS设置
 app.add_middleware(
@@ -33,10 +38,50 @@ class ChatMessage(BaseModel):
 async def chat_endpoint(request: ChatMessage):
     """聊天接口"""
     try:
-        chat_service = LLMFactory.create_chat_service()
+        # 尝试从缓存中获取数据（使用默认用户ID 0 表示未认证用户）
+        if request.messages:
+            user_query = request.messages[-1].get("content", "")
+            cached_data = cache_service.get(0, user_query)
+            
+            if cached_data:
+                # 如果缓存存在，直接返回缓存的响应
+                response_content = cached_data["response"]
                 
+                async def stream_cached_response():
+                    chunk_size = 100
+                    for i in range(0, len(response_content), chunk_size):
+                        chunk = response_content[i:i+chunk_size]
+                        yield f"data: {chunk}\n\n"
+                
+                return StreamingResponse(
+                    stream_cached_response(),
+                    media_type="text/event-stream"
+                )
+        
+        chat_service = LLMFactory.create_chat_service()
+        response = chat_service.generate_stream(request.messages)
+        
+        # 同时将响应内容缓存起来
+        full_response = ""
+        async def stream_and_cache():
+            nonlocal full_response
+            async for chunk in response:
+                if chunk.startswith("data: "):
+                    content = chunk[6:-2]
+                    try:
+                        import json
+                        parsed_content = json.loads(content)
+                        full_response += parsed_content
+                    except:
+                        pass
+                yield chunk
+            
+            if full_response and request.messages:
+                user_query = request.messages[-1].get("content", "")
+                cache_service.set(0, user_query, full_response)
+        
         return StreamingResponse(
-            chat_service.generate_stream(request.messages),
+            stream_and_cache(),
             media_type="text/event-stream"
         )
     
@@ -47,10 +92,50 @@ async def chat_endpoint(request: ChatMessage):
 async def reason_endpoint(request: ReasonRequest):
     """推理接口"""
     try:
+        # 尝试从缓存中获取数据（使用默认用户ID 0 表示未认证用户）
+        if request.messages:
+            user_query = request.messages[-1].get("content", "")
+            cached_data = cache_service.get(0, user_query)
+            
+            if cached_data:
+                # 如果缓存存在，直接返回缓存的响应
+                response_content = cached_data["response"]
+                
+                async def stream_cached_response():
+                    chunk_size = 100
+                    for i in range(0, len(response_content), chunk_size):
+                        chunk = response_content[i:i+chunk_size]
+                        yield f"data: {chunk}\n\n"
+                
+                return StreamingResponse(
+                    stream_cached_response(),
+                    media_type="text/event-stream"
+                )
+        
         reasoner = LLMFactory.create_reasoner_service()
-       
+        response = reasoner.generate_stream(request.messages)
+        
+        # 同时将响应内容缓存起来
+        full_response = ""
+        async def stream_and_cache():
+            nonlocal full_response
+            async for chunk in response:
+                if chunk.startswith("data: "):
+                    content = chunk[6:-2]
+                    try:
+                        import json
+                        parsed_content = json.loads(content)
+                        full_response += parsed_content
+                    except:
+                        pass
+                yield chunk
+            
+            if full_response and request.messages:
+                user_query = request.messages[-1].get("content", "")
+                cache_service.set(0, user_query, full_response)
+        
         return StreamingResponse(
-            reasoner.generate_stream(request.messages),
+            stream_and_cache(),
             media_type="text/event-stream"
         )
     
@@ -77,3 +162,7 @@ async def health_check():
 
 
 app.mount("/", StaticFiles(directory="static/dist", html=True), name="static")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8080, reload=False)
