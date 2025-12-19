@@ -5,12 +5,16 @@ from pydantic import BaseModel
 from typing import List, Dict
 from app.services.llm_factory import LLMFactory
 from app.services.search_service import SearchService
+from app.api.v1.auth import router as auth_router
 
 from fastapi.staticfiles import StaticFiles
 
 
 
 app = FastAPI(title="AssistGen REST API")
+
+# 包含API路由
+app.include_router(auth_router, prefix="/api/v1")
 
 # CORS设置
 app.add_middleware(
@@ -77,3 +81,7 @@ async def health_check():
 
 
 app.mount("/", StaticFiles(directory="static/dist", html=True), name="static")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8080, reload=False)
