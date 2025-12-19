@@ -77,6 +77,8 @@ uvicorn main:app --reload --port 8000
 
 # 生产模式
 uvicorn main:app --host 0.0.0.0 --port 8000
+
+uvicorn main:app --reload --host 0.0.0.0 --port 8000 --env-file .env
 ```
 
 服务启动后访问：

@@ -27,9 +27,11 @@ app.add_middleware(
 
 
 class ReasonRequest(BaseModel):
+    user_id: str
     messages: List[Dict[str, str]]
 
 class ChatMessage(BaseModel):
+    user_id: str
     messages: List[Dict[str, str]]
 
 
@@ -40,7 +42,7 @@ async def chat_endpoint(request: ChatMessage):
         chat_service = LLMFactory.create_chat_service()
                 
         return StreamingResponse(
-            chat_service.generate_stream(request.messages),
+            chat_service.generate_stream(request.user_id, request.messages),
             media_type="text/event-stream"
         )
     
@@ -54,7 +56,7 @@ async def reason_endpoint(request: ReasonRequest):
         reasoner = LLMFactory.create_reasoner_service()
        
         return StreamingResponse(
-            reasoner.generate_stream(request.messages),
+            reasoner.generate_stream(request.user_id, request.messages),
             media_type="text/event-stream"
         )
     
