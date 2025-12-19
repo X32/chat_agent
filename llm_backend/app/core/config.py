@@ -35,6 +35,17 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int
     
+    # Redis cache settings
+    REDIS_HOST: str = "localhost"
+    REDIS_PORT: int = 6379
+    REDIS_DB: int = 0
+    REDIS_PASSWORD: str = ""
+    
+    # Cache configuration
+    CACHE_MAX_MEMORY: str = "100mb"  # Maximum memory usage for cache
+    CACHE_CLEANUP_INTERVAL: int = 3600  # Cleanup interval in seconds (1 hour)
+    CACHE_TTL: int = 86400  # Default cache time-to-live in seconds (24 hours)
+    
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
